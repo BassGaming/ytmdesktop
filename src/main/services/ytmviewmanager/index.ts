@@ -9,6 +9,7 @@ import StateManager from "../statemanager";
 import MemoryStore from "../memorystore";
 import { MemoryStoreSchema } from "~shared/store/schema";
 import AppWindowManager from "../windowmanager";
+import { loadUblockOrigin } from "./ublock-origin";
 
 export type YTMViewManagerEventMap = {
   "status-changed": [];
@@ -49,6 +50,10 @@ function openExternalFromYtmView(urlString: string) {
   } else {
     log.warn(`Attempted to open ${urlString} from YTMView but was denied`);
   }
+}
+
+function getPartition() {
+  return app.isPackaged ? "persist:ytmview" : "persist:ytmview-dev";
 }
 
 export default class YTMViewManager extends EventEmitterService<YTMViewManagerEventMap> {
@@ -122,6 +127,10 @@ export default class YTMViewManager extends EventEmitterService<YTMViewManagerEv
     return this.initialized;
   }
 
+  public async loadAdBlocker() {
+    await loadUblockOrigin(session.fromPartition(getPartition()));
+  }
+
   public createView() {
     const configStore = this.getDependency(ConfigStore);
     const stateManager = this.getDependency(StateManager);
@@ -159,7 +168,7 @@ export default class YTMViewManager extends EventEmitterService<YTMViewManagerEv
         webPreferences: {
           sandbox: true,
           contextIsolation: true,
-          partition: app.isPackaged ? "persist:ytmview" : "persist:ytmview-dev",
+          partition: getPartition(),
           preload: path.join(__dirname, `../preload/windows/ytmview/preload.cjs`),
           devTools: !app.isPackaged ? true : configStore.get("developer.enableDevTools"),
           autoplayPolicy:

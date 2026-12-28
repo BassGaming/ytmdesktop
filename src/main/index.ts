@@ -611,6 +611,7 @@ app.on("ready", async () => {
   });
 
   // Initially create the YTM view and attach it
+  await ytmViewManager.loadAdBlocker(); // Has to be active before the view loads its first page
   ytmViewManager.createView();
   const ytmView = ytmViewManager.getView();
   if (ytmView) mainWindow.attachView(ytmView, 0);

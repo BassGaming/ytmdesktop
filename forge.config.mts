@@ -8,12 +8,15 @@ import { FusesPlugin } from '@electron-forge/plugin-fuses';
 import { FuseV1Options, FuseVersion } from '@electron/fuses';
 import fs from "node:fs/promises";
 import path from "node:path";
+import prepareUblockOrigin from "./scripts/prepareUblockOrigin.mjs";
 
 const config: ForgeConfig = {
   packagerConfig: {
     executableName: "youtube-music-desktop-app",
     icon: "src/assets/icons/ytmd",
     extraResource: [
+      ".ublock-origin/uBlock0.chromium",
+
       "src/assets/icons/tray.ico",
       "src/assets/icons/trayTemplate.png",
       "src/assets/icons/trayTemplate@2x.png",
@@ -139,6 +142,7 @@ const config: ForgeConfig = {
     }),
   ],
   hooks: {
+    generateAssets: prepareUblockOrigin,
     async packageAfterCopy(_config, buildPath, _electronVersion, platform, arch) {
       const srcRoot = path.join(__dirname, "node_modules");
       const destRoot = path.join(buildPath, "node_modules");

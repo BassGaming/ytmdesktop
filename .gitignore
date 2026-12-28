@@ -145,3 +145,6 @@ vite.config.ts.timestamp-*
 
 # Electron-Forge
 out/
+
+# uBlock Origin (scripts/prepareUblockOrigin.mjs)
+.ublock-origin/
